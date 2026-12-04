@@ -10,7 +10,7 @@
 		<Authors>Gaurav Gohel</Authors>
 		<Product>GCrypt</Product>
 		<Description>GCrypt is a new Encryption provider for .NET</Description>
-		<Copyright>Copyright © Gaurav Gohel 2020</Copyright>
+		<Copyright>Copyright © Gaurav Gohel 2020-2026</Copyright>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/GohelGaurav/GCrypt</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/GohelGaurav/GCrypt</RepositoryUrl>

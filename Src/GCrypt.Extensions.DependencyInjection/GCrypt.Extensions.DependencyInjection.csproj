@@ -7,6 +7,7 @@
 		<Authors>Gaurav Gohel</Authors>
 		<Product>GCrypt.Extensions.DependencyInjection</Product>
 		<Description>Dependency Injection extensions for GCrypt.</Description>
+		<Copyright>Copyright © Gaurav Gohel 2020-2026</Copyright>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/GohelGaurav/GCrypt</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/GohelGaurav/GCrypt</RepositoryUrl>
