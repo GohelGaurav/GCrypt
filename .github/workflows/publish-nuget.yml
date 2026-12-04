@@ -2,10 +2,16 @@ name: Publish NuGet Packages
 
 on:
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Optional PR number whose description will be included in the release notes'
+        required: false
+        type: string
 
 permissions:
   contents: write
   id-token: write
+  pull-requests: read
 
 jobs:
   publish:
@@ -59,10 +65,20 @@ jobs:
       - name: Push NuGet packages
         shell: pwsh
         run: |
-          dotnet nuget push "./nupkgs/*.nupkg" `
-            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" `
-            --source https://api.nuget.org/v3/index.json `
-            --skip-duplicate
+          $packages = Get-ChildItem -Path ".\nupkgs" -Filter "*.nupkg"
+          if ($packages.Count -eq 0) {
+            throw "No .nupkg files found in .\nupkgs"
+          }
+          foreach ($pkg in $packages) {
+            Write-Host "Pushing $($pkg.Name)..."
+            dotnet nuget push $pkg.FullName `
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" `
+              --source https://api.nuget.org/v3/index.json `
+              --skip-duplicate
+            if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+            }
+          }
 
       - name: Create GitHub Release and Tag
         env:
@@ -71,7 +87,40 @@ jobs:
         run: |
           $tag = "${{ steps.version.outputs.tag }}"
           $ver = "${{ steps.version.outputs.version }}"
-          gh release create $tag ./nupkgs/*.nupkg ./nupkgs/*.snupkg `
-            --title "GCrypt $tag" `
-            --notes "Release $ver of GCrypt and GCrypt.Extensions.DependencyInjection." `
-            --target "${{ github.sha }}"
+          $prNumber = "${{ inputs.pr_number }}".Trim()
+
+          $notes = @(
+            "### NuGet Packages"
+            "- [GCrypt $ver](https://www.nuget.org/packages/GCrypt/$ver)"
+            "- [GCrypt.Extensions.DependencyInjection $ver](https://www.nuget.org/packages/GCrypt.Extensions.DependencyInjection/$ver)"
+          )
+
+          $useGeneratedNotes = $true
+          if (-not [string]::IsNullOrWhiteSpace($prNumber)) {
+            $prLines = gh pr view $prNumber --json body --jq .body
+            $prBody = ($prLines -join "`n").Trim()
+            if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($prBody)) {
+              $notes += ""
+              $notes += $prBody
+              $useGeneratedNotes = $false
+            } else {
+              Write-Warning "Could not fetch description for PR #$prNumber; falling back to generated notes."
+            }
+          }
+
+          $notesFile = "release_notes.md"
+          $notes -join "`n" | Set-Content -Path $notesFile -Encoding UTF8
+
+          $assets = Get-ChildItem -Path ".\nupkgs" -Include "*.nupkg", "*.snupkg" -Recurse | ForEach-Object { $_.FullName }
+          if ($useGeneratedNotes) {
+            gh release create $tag $assets `
+              --title $tag `
+              --notes-file $notesFile `
+              --generate-notes `
+              --target "${{ github.sha }}"
+          } else {
+            gh release create $tag $assets `
+              --title $tag `
+              --notes-file $notesFile `
+              --target "${{ github.sha }}"
+          }
