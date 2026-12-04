@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using GCrypt.Providers;
 
@@ -6,7 +6,8 @@ namespace GCrypt
 {
 	public sealed class GCryptBuilder : IProviderRegistration
 	{
-		private static List<IGCryptProvider> _cryptProviders { get; set; }
+		private readonly List<IGCryptProvider> _cryptProviders;
+
 		private GCryptBuilder()
 		{
 			_cryptProviders = new List<IGCryptProvider>();
@@ -14,19 +15,22 @@ namespace GCrypt
 
 		public static IProviderRegistration Create()
 		{
-			var builder = new GCryptBuilder();
-			return builder;
+			return new GCryptBuilder();
 		}
 
 		public IProviderRegistration Add<T>() where T : IGCryptProvider
 		{
-			var provider = (T)Activator.CreateInstance(typeof(T));
+			var provider = (T)Activator.CreateInstance(typeof(T))!;
 			_cryptProviders.Add(provider);
 			return this;
 		}
+
 		public IProviderRegistration Add<T>(Action<T> func) where T : IGCryptProvider
 		{
-			var provider = (T)Activator.CreateInstance(typeof(T));
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var provider = (T)Activator.CreateInstance(typeof(T))!;
 			func.Invoke(provider);
 			_cryptProviders.Add(provider);
 			return this;
@@ -34,13 +38,75 @@ namespace GCrypt
 
 		public IProviderRegistration AddBase64()
 		{
-			var base64Provider = new Base64Provider();
-			_cryptProviders.Add(base64Provider);
+			_cryptProviders.Add(new Base64Provider());
 			return this;
 		}
 
+		public IProviderRegistration AddBase64(Action<Base64ProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var provider = new Base64Provider();
+			func.Invoke(provider);
+			provider.ConfirmValue();
+			_cryptProviders.Add(provider);
+			return this;
+		}
+
+		public IProviderRegistration AddHex()
+		{
+			_cryptProviders.Add(new HexProvider());
+			return this;
+		}
+
+		public IProviderRegistration AddHex(Action<HexProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var provider = new HexProvider();
+			func.Invoke(provider);
+			_cryptProviders.Add(provider);
+			return this;
+		}
+
+		public IProviderRegistration AddBase32()
+		{
+			_cryptProviders.Add(new Base32Provider());
+			return this;
+		}
+
+		public IProviderRegistration AddBase32(Action<Base32ProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var provider = new Base32Provider();
+			func.Invoke(provider);
+			_cryptProviders.Add(provider);
+			return this;
+		}
+
+		public IProviderRegistration AddGZip()
+		{
+			_cryptProviders.Add(new GZipProvider());
+			return this;
+		}
+
+#if HAVE_BROTLI
+		public IProviderRegistration AddBrotli()
+		{
+			_cryptProviders.Add(new BrotliProvider());
+			return this;
+		}
+#endif
+
 		public IProviderRegistration AddReverse(Action<ReverseProviderParams> func)
 		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
 			var reverseProvider = new ReverseProvider();
 			func.Invoke(reverseProvider);
 			reverseProvider.ConfirmValue();
@@ -50,6 +116,9 @@ namespace GCrypt
 
 		public IProviderRegistration AddTripleDES(Action<TripleDESProviderParams> func)
 		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
 			var tripleDESProvider = new TripleDESProvider();
 			func.Invoke(tripleDESProvider);
 			tripleDESProvider.ConfirmValue();
@@ -57,10 +126,121 @@ namespace GCrypt
 			return this;
 		}
 
+		public IProviderRegistration AddAes(Action<AesProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var aesProvider = new AesProvider();
+			func.Invoke(aesProvider);
+			aesProvider.ConfirmValue();
+			_cryptProviders.Add(aesProvider);
+			return this;
+		}
+
+#if HAVE_AES_GCM
+		public IProviderRegistration AddAesGcm(Action<AesGcmProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var parameters = new AesGcmProviderParams();
+			func.Invoke(parameters);
+			parameters.ConfirmValue();
+
+			var provider = new AesGcmProvider
+			{
+				Key = parameters.Key,
+				KeyBytes = parameters.KeyBytes,
+				AssociatedData = parameters.AssociatedData,
+				KeySizeBits = parameters.KeySizeBits,
+				Iterations = parameters.Iterations
+			};
+			provider.ConfirmValue();
+			_cryptProviders.Add(provider);
+			return this;
+		}
+#endif
+
+#if HAVE_CHACHA20
+		public IProviderRegistration AddChaCha20Poly1305(Action<ChaCha20Poly1305ProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var parameters = new ChaCha20Poly1305ProviderParams();
+			func.Invoke(parameters);
+
+			var provider = new ChaCha20Poly1305Provider
+			{
+				Key = parameters.Key,
+				KeyBytes = parameters.KeyBytes,
+				AssociatedData = parameters.AssociatedData,
+				Iterations = parameters.Iterations
+			};
+			provider.ConfirmValue();
+			_cryptProviders.Add(provider);
+			return this;
+		}
+#endif
+
+		public IProviderRegistration AddRsa(Action<RsaProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var parameters = new RsaProviderParams();
+			func.Invoke(parameters);
+			parameters.ConfirmValue();
+
+			var provider = new RsaProvider
+			{
+				PublicKeyXml = parameters.PublicKeyXml,
+				PrivateKeyXml = parameters.PrivateKeyXml,
+#if HAVE_RSA_PEM
+				PublicKeyPem = parameters.PublicKeyPem,
+				PrivateKeyPem = parameters.PrivateKeyPem,
+#endif
+				Padding = parameters.Padding
+			};
+			provider.ConfirmValue();
+			_cryptProviders.Add(provider);
+			return this;
+		}
+
+		public IProviderRegistration AddKeyRing(Action<KeyRingProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var keyRingProvider = new KeyRingProvider();
+			func.Invoke(keyRingProvider);
+			keyRingProvider.ConfirmValue();
+			_cryptProviders.Add(keyRingProvider);
+			return this;
+		}
+
 		public bool BuildStatic()
 		{
 			GCrypter._cryptProviders = _cryptProviders.ToArray();
 			return GCrypter.TestProviders(GCrypter._cryptProviders);
+		}
+
+		public IGCrypter Build()
+		{
+			var providers = _cryptProviders.ToArray();
+			GCrypter.TestProviders(providers);
+			return new GCrypterInstance(providers);
+		}
+
+		public IGCrypter BuildNamed(string name)
+		{
+			if (string.IsNullOrEmpty(name))
+				throw new ArgumentNullException(nameof(name));
+
+			var crypter = Build();
+			GCrypter.Register(name, crypter);
+			return crypter;
 		}
 	}
 }
