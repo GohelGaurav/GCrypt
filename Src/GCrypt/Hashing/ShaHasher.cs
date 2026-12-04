@@ -6,9 +6,12 @@ using GCrypt.Helpers;
 
 namespace GCrypt.Hashing
 {
+	/// <summary>Supported SHA hash algorithms.</summary>
 	public enum ShaAlgorithm
 	{
+		/// <summary>SHA-256 (256-bit digest).</summary>
 		Sha256,
+		/// <summary>SHA-512 (512-bit digest).</summary>
 		Sha512
 	}
 
@@ -19,11 +22,13 @@ namespace GCrypt.Hashing
 	{
 		private readonly ShaAlgorithm _algorithm;
 
+		/// <summary>Initializes a <see cref="ShaHasher"/> with the specified algorithm.</summary>
 		public ShaHasher(ShaAlgorithm algorithm = ShaAlgorithm.Sha256)
 		{
 			_algorithm = algorithm;
 		}
 
+		/// <inheritdoc />
 		public string Hash(string input)
 		{
 			if (input == null)
@@ -33,6 +38,7 @@ namespace GCrypt.Hashing
 			return ToHexLower(hashBytes);
 		}
 
+		/// <inheritdoc />
 		public byte[] Hash(byte[] input)
 		{
 			if (input == null)
@@ -47,6 +53,7 @@ namespace GCrypt.Hashing
 			return alg.ComputeHash(input);
 		}
 
+		/// <inheritdoc />
 		public bool Verify(string input, string expectedHash)
 		{
 			if (input == null)
@@ -59,6 +66,7 @@ namespace GCrypt.Hashing
 			return CryptoHelpers.ConstantTimeEquals(actual, expected);
 		}
 
+		/// <inheritdoc />
 		public bool Verify(byte[] input, byte[] expectedHash)
 		{
 			if (input == null)

@@ -9,9 +9,16 @@ namespace GCrypt.Providers
 	/// </summary>
 	public interface IStreamGCryptProvider
 	{
+		/// <summary>Encrypts data from <paramref name="input"/> and writes to <paramref name="output"/>.</summary>
 		void Encrypt(Stream input, Stream output);
+
+		/// <summary>Decrypts data from <paramref name="input"/> and writes to <paramref name="output"/>.</summary>
 		void Decrypt(Stream input, Stream output);
+
+		/// <summary>Asynchronously encrypts data from <paramref name="input"/> and writes to <paramref name="output"/>.</summary>
 		Task EncryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default);
+
+		/// <summary>Asynchronously decrypts data from <paramref name="input"/> and writes to <paramref name="output"/>.</summary>
 		Task DecryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default);
 	}
 }

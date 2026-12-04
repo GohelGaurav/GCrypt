@@ -21,6 +21,7 @@ namespace GCrypt
 
 		internal IGCryptProvider[] Providers => (IGCryptProvider[])_providers.Clone();
 
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -34,6 +35,7 @@ namespace GCrypt
 			return value;
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -47,6 +49,7 @@ namespace GCrypt
 			return value;
 		}
 
+		/// <inheritdoc />
 		public byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -69,6 +72,7 @@ namespace GCrypt
 			return value;
 		}
 
+		/// <inheritdoc />
 		public byte[] Decrypt(byte[] data)
 		{
 			if (data == null)
@@ -91,6 +95,7 @@ namespace GCrypt
 			return value;
 		}
 
+		/// <inheritdoc />
 		public void Encrypt(Stream input, Stream output)
 		{
 			if (input == null)
@@ -109,6 +114,7 @@ namespace GCrypt
 			output.Write(encrypted, 0, encrypted.Length);
 		}
 
+		/// <inheritdoc />
 		public void Decrypt(Stream input, Stream output)
 		{
 			if (input == null)
@@ -127,6 +133,7 @@ namespace GCrypt
 			output.Write(decrypted, 0, decrypted.Length);
 		}
 
+		/// <inheritdoc />
 		public async Task EncryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default)
 		{
 			if (input == null)
@@ -145,6 +152,7 @@ namespace GCrypt
 			await output.WriteAsync(encrypted, 0, encrypted.Length, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <inheritdoc />
 		public async Task DecryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default)
 		{
 			if (input == null)
@@ -163,6 +171,7 @@ namespace GCrypt
 			await output.WriteAsync(decrypted, 0, decrypted.Length, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <inheritdoc />
 		public void EncryptFile(string inputPath, string outputPath)
 		{
 			if (string.IsNullOrEmpty(inputPath))
@@ -175,6 +184,7 @@ namespace GCrypt
 			Encrypt(input, output);
 		}
 
+		/// <inheritdoc />
 		public void DecryptFile(string inputPath, string outputPath)
 		{
 			if (string.IsNullOrEmpty(inputPath))
@@ -187,6 +197,7 @@ namespace GCrypt
 			Decrypt(input, output);
 		}
 
+		/// <inheritdoc />
 		public async Task EncryptFileAsync(string inputPath, string outputPath, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrEmpty(inputPath))
@@ -199,6 +210,7 @@ namespace GCrypt
 			await EncryptAsync(input, output, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <inheritdoc />
 		public async Task DecryptFileAsync(string inputPath, string outputPath, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrEmpty(inputPath))

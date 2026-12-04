@@ -5,11 +5,18 @@ using GCrypt.Helpers;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="ChaCha20Poly1305Provider"/>.</summary>
 	public class ChaCha20Poly1305ProviderParams
 	{
+		/// <summary>Gets or sets the passphrase used to derive the 32-byte key via PBKDF2.</summary>
 		public string? Key { get; set; }
+		/// <summary>Gets or sets the raw 32-byte key.</summary>
 		public byte[]? KeyBytes { get; set; }
+		/// <summary>Gets or sets the file path to load the raw 32-byte key from.</summary>
+		public string? KeyFilePath { get; set; }
+		/// <summary>Gets or sets optional Additional Authenticated Data (AAD).</summary>
 		public byte[]? AssociatedData { get; set; }
+		/// <summary>Gets or sets the PBKDF2 iteration count.</summary>
 		public int Iterations { get; set; } = CryptoHelpers.DefaultIterations;
 	}
 
@@ -23,15 +30,22 @@ namespace GCrypt.Providers
 		private const int TagSize = 16;
 		private const byte FlagHasSalt = 0x01;
 
+		/// <summary>Gets or sets the passphrase used to derive the key.</summary>
 		public string? Key { get; set; }
+		/// <summary>Gets or sets the raw 32-byte key.</summary>
 		public byte[]? KeyBytes { get; set; }
+		/// <summary>Gets or sets the file path to load the raw 32-byte key from.</summary>
+		public string? KeyFilePath { get; set; }
+		/// <summary>Gets or sets optional Additional Authenticated Data (AAD).</summary>
 		public byte[]? AssociatedData { get; set; }
+		/// <summary>Gets or sets the PBKDF2 iteration count.</summary>
 		public int Iterations { get; set; } = CryptoHelpers.DefaultIterations;
 
 		internal ChaCha20Poly1305Provider()
 		{
 		}
 
+		/// <summary>Initializes a <see cref="ChaCha20Poly1305Provider"/> using a passphrase.</summary>
 		public ChaCha20Poly1305Provider(string key, byte[]? associatedData = null)
 		{
 			Key = key;
@@ -39,6 +53,7 @@ namespace GCrypt.Providers
 			ConfirmValue();
 		}
 
+		/// <summary>Initializes a <see cref="ChaCha20Poly1305Provider"/> using raw key bytes.</summary>
 		public ChaCha20Poly1305Provider(byte[] keyBytes, byte[]? associatedData = null)
 		{
 			KeyBytes = keyBytes ?? throw new ArgumentNullException(nameof(keyBytes));
@@ -48,14 +63,18 @@ namespace GCrypt.Providers
 
 		internal void ConfirmValue()
 		{
+			if ((KeyBytes == null || KeyBytes.Length == 0) && !string.IsNullOrEmpty(KeyFilePath))
+				KeyBytes = CryptoHelpers.ReadKeyBytesFromFile(KeyFilePath!);
+
 			if (string.IsNullOrEmpty(Key) && (KeyBytes == null || KeyBytes.Length == 0))
-				throw new ArgumentNullException(nameof(Key), $"Either {nameof(Key)} or {nameof(KeyBytes)} must be provided.");
+				throw new ArgumentNullException(nameof(Key), $"Either {nameof(Key)}, {nameof(KeyBytes)}, or {nameof(KeyFilePath)} must be provided.");
 			if (KeyBytes != null && KeyBytes.Length != KeySize)
 				throw new ArgumentException($"{nameof(KeyBytes)} must be {KeySize} bytes for ChaCha20-Poly1305.", nameof(KeyBytes));
 			if (Iterations <= 0)
 				throw new ArgumentOutOfRangeException(nameof(Iterations));
 		}
 
+		/// <inheritdoc />
 		public override byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -101,6 +120,7 @@ namespace GCrypt.Providers
 			return result;
 		}
 
+		/// <inheritdoc />
 		public override byte[] Decrypt(byte[] data)
 		{
 			if (data == null)

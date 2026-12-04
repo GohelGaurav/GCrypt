@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 
 namespace GCrypt
 {
+	/// <summary>
+	/// Global static entry point for the default and named <see cref="IGCrypter"/> pipelines.
+	/// </summary>
 	public static class GCrypter
 	{
 		private static readonly ConcurrentDictionary<string, IGCrypter> _namedCrypters =
@@ -58,6 +61,7 @@ namespace GCrypt
 			}
 		}
 
+		/// <summary>Registers a named <see cref="IGCrypter"/> pipeline.</summary>
 		public static void Register(string name, IGCrypter crypter)
 		{
 			if (string.IsNullOrEmpty(name))
@@ -68,6 +72,7 @@ namespace GCrypt
 			_namedCrypters[name] = crypter;
 		}
 
+		/// <summary>Gets a registered named <see cref="IGCrypter"/> pipeline.</summary>
 		public static IGCrypter Get(string name)
 		{
 			if (string.IsNullOrEmpty(name))
@@ -79,6 +84,7 @@ namespace GCrypt
 			throw new KeyNotFoundException($"No GCrypter pipeline registered with name '{name}'.");
 		}
 
+		/// <summary>Attempts to retrieve a registered named <see cref="IGCrypter"/> pipeline.</summary>
 		public static bool TryGet(string name, out IGCrypter? crypter)
 		{
 			if (string.IsNullOrEmpty(name))
@@ -90,6 +96,7 @@ namespace GCrypt
 			return _namedCrypters.TryGetValue(name, out crypter);
 		}
 
+		/// <summary>Removes a registered named <see cref="IGCrypter"/> pipeline.</summary>
 		public static bool Remove(string name)
 		{
 			if (string.IsNullOrEmpty(name))
@@ -98,30 +105,42 @@ namespace GCrypt
 			return _namedCrypters.TryRemove(name, out _);
 		}
 
+		/// <summary>Encrypts <paramref name="originalString"/> using the default static pipeline.</summary>
 		public static string Encrypt(string originalString) => _defaultInstance.Encrypt(originalString);
+		/// <summary>Decrypts <paramref name="encryptedString"/> using the default static pipeline.</summary>
 		public static string Decrypt(string encryptedString) => _defaultInstance.Decrypt(encryptedString);
 
+		/// <summary>Encrypts <paramref name="data"/> using the default static pipeline.</summary>
 		public static byte[] Encrypt(byte[] data) => _defaultInstance.Encrypt(data);
+		/// <summary>Decrypts <paramref name="data"/> using the default static pipeline.</summary>
 		public static byte[] Decrypt(byte[] data) => _defaultInstance.Decrypt(data);
 
+		/// <summary>Encrypts <paramref name="input"/> to <paramref name="output"/> using the default static pipeline.</summary>
 		public static void Encrypt(Stream input, Stream output) => _defaultInstance.Encrypt(input, output);
+		/// <summary>Decrypts <paramref name="input"/> to <paramref name="output"/> using the default static pipeline.</summary>
 		public static void Decrypt(Stream input, Stream output) => _defaultInstance.Decrypt(input, output);
 
+		/// <summary>Asynchronously encrypts <paramref name="input"/> to <paramref name="output"/> using the default static pipeline.</summary>
 		public static Task EncryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default)
 			=> _defaultInstance.EncryptAsync(input, output, cancellationToken);
 
+		/// <summary>Asynchronously decrypts <paramref name="input"/> to <paramref name="output"/> using the default static pipeline.</summary>
 		public static Task DecryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default)
 			=> _defaultInstance.DecryptAsync(input, output, cancellationToken);
 
+		/// <summary>Encrypts a file using the default static pipeline.</summary>
 		public static void EncryptFile(string inputPath, string outputPath)
 			=> _defaultInstance.EncryptFile(inputPath, outputPath);
 
+		/// <summary>Decrypts a file using the default static pipeline.</summary>
 		public static void DecryptFile(string inputPath, string outputPath)
 			=> _defaultInstance.DecryptFile(inputPath, outputPath);
 
+		/// <summary>Asynchronously encrypts a file using the default static pipeline.</summary>
 		public static Task EncryptFileAsync(string inputPath, string outputPath, CancellationToken cancellationToken = default)
 			=> _defaultInstance.EncryptFileAsync(inputPath, outputPath, cancellationToken);
 
+		/// <summary>Asynchronously decrypts a file using the default static pipeline.</summary>
 		public static Task DecryptFileAsync(string inputPath, string outputPath, CancellationToken cancellationToken = default)
 			=> _defaultInstance.DecryptFileAsync(inputPath, outputPath, cancellationToken);
 	}

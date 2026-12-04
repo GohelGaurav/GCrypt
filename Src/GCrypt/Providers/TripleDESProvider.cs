@@ -1,14 +1,18 @@
-﻿using System;
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="TripleDESProvider"/>.</summary>
 	public class TripleDESProviderParams
 	{
+		/// <summary>Gets or sets the passphrase used to derive the TripleDES key.</summary>
 		public string Key { get; set; }
 
+		/// <summary>Gets or sets the cipher mode.</summary>
 		public CipherMode Mode { get; set; }
+		/// <summary>Gets or sets the padding mode.</summary>
 		public PaddingMode Padding { get; set; }
 		internal void ConfirmValue()
 		{
@@ -16,6 +20,7 @@ namespace GCrypt.Providers
 				throw new ArgumentNullException($"{nameof(Key)} can not be null or empty");
 		}
 	}
+	/// <summary>Legacy TripleDES symmetric encryption provider.</summary>
 	public sealed class TripleDESProvider : TripleDESProviderParams, IGCryptProvider
 	{
 		internal TripleDESProvider(string key = "gcrypt", CipherMode mode = CipherMode.ECB, PaddingMode padding = PaddingMode.PKCS7)
@@ -25,6 +30,7 @@ namespace GCrypt.Providers
 			Padding = padding;
 			ConfirmValue();
 		}
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			var enctArray = UTF8Encoding.UTF8.GetBytes(originalString);
@@ -42,6 +48,7 @@ namespace GCrypt.Providers
 			return Convert.ToBase64String(resArray, 0, resArray.Length);
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			var decryptArray = Convert.FromBase64String(encryptedString);

@@ -19,8 +19,10 @@ namespace GCrypt.Hashing
 		private const string AlgorithmTag = "pbkdf2-sha1";
 #endif
 
+		/// <summary>Gets the PBKDF2 iteration count.</summary>
 		public int Iterations { get; }
 
+		/// <summary>Initializes a <see cref="Pbkdf2PasswordHasher"/>.</summary>
 		public Pbkdf2PasswordHasher(int iterations = CryptoHelpers.DefaultIterations)
 		{
 			if (iterations <= 0)
@@ -28,6 +30,7 @@ namespace GCrypt.Hashing
 			Iterations = iterations;
 		}
 
+		/// <inheritdoc />
 		public string Hash(string input)
 		{
 			if (input == null)
@@ -38,6 +41,7 @@ namespace GCrypt.Hashing
 			return $"${AlgorithmTag}${Iterations.ToString(CultureInfo.InvariantCulture)}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
 		}
 
+		/// <inheritdoc />
 		public byte[] Hash(byte[] input)
 		{
 			if (input == null)
@@ -46,6 +50,7 @@ namespace GCrypt.Hashing
 			return Encoding.UTF8.GetBytes(Hash(Convert.ToBase64String(input)));
 		}
 
+		/// <inheritdoc />
 		public bool Verify(string input, string expectedHash)
 		{
 			if (input == null)
@@ -97,6 +102,7 @@ namespace GCrypt.Hashing
 			return CryptoHelpers.ConstantTimeEquals(actualBytes, expectedBytes);
 		}
 
+		/// <inheritdoc />
 		public bool Verify(byte[] input, byte[] expectedHash)
 		{
 			if (input == null)

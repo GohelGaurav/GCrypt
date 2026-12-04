@@ -5,7 +5,10 @@ namespace GCrypt.Providers
 	/// </summary>
 	public interface IBinaryGCryptProvider : IGCryptProvider
 	{
+		/// <summary>Encrypts <paramref name="data"/>.</summary>
 		byte[] Encrypt(byte[] data);
+
+		/// <summary>Decrypts <paramref name="data"/>.</summary>
 		byte[] Decrypt(byte[] data);
 	}
 }

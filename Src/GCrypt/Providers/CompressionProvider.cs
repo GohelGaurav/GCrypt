@@ -9,6 +9,7 @@ namespace GCrypt.Providers
 	/// </summary>
 	public sealed class GZipProvider : BinaryGCryptProviderBase
 	{
+		/// <inheritdoc />
 		public override byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -22,6 +23,7 @@ namespace GCrypt.Providers
 			return output.ToArray();
 		}
 
+		/// <inheritdoc />
 		public override byte[] Decrypt(byte[] data)
 		{
 			if (data == null)
@@ -41,6 +43,7 @@ namespace GCrypt.Providers
 	/// </summary>
 	public sealed class BrotliProvider : BinaryGCryptProviderBase
 	{
+		/// <inheritdoc />
 		public override byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -54,6 +57,7 @@ namespace GCrypt.Providers
 			return output.ToArray();
 		}
 
+		/// <inheritdoc />
 		public override byte[] Decrypt(byte[] data)
 		{
 			if (data == null)

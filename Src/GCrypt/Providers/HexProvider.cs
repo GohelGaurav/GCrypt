@@ -3,8 +3,10 @@ using System.Text;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="HexProvider"/>.</summary>
 	public class HexProviderParams
 	{
+		/// <summary>Gets or sets whether uppercase hex characters are used.</summary>
 		public bool Uppercase { get; set; }
 	}
 
@@ -13,6 +15,7 @@ namespace GCrypt.Providers
 	/// </summary>
 	public sealed class HexProvider : HexProviderParams, IBinaryGCryptProvider
 	{
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -21,6 +24,7 @@ namespace GCrypt.Providers
 			return ToHex(Encoding.UTF8.GetBytes(originalString), Uppercase);
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -29,6 +33,7 @@ namespace GCrypt.Providers
 			return Encoding.UTF8.GetString(FromHex(encryptedString));
 		}
 
+		/// <inheritdoc />
 		public byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -37,6 +42,7 @@ namespace GCrypt.Providers
 			return Encoding.ASCII.GetBytes(ToHex(data, Uppercase));
 		}
 
+		/// <inheritdoc />
 		public byte[] Decrypt(byte[] data)
 		{
 			if (data == null)

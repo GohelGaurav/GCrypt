@@ -5,20 +5,33 @@ using GCrypt.Helpers;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="AesProvider"/>.</summary>
 	public class AesProviderParams
 	{
+		/// <summary>Gets or sets the passphrase used to derive the AES key via PBKDF2.</summary>
 		public string? Key { get; set; }
+		/// <summary>Gets or sets the raw AES key bytes (16, 24, or 32 bytes).</summary>
 		public byte[]? KeyBytes { get; set; }
+		/// <summary>Gets or sets the file path to load the raw AES key bytes from.</summary>
+		public string? KeyFilePath { get; set; }
+		/// <summary>Gets or sets the cipher mode (defaults to <see cref="CipherMode.CBC"/>).</summary>
 		public CipherMode Mode { get; set; } = CipherMode.CBC;
+		/// <summary>Gets or sets the padding mode (defaults to <see cref="PaddingMode.PKCS7"/>).</summary>
 		public PaddingMode Padding { get; set; } = PaddingMode.PKCS7;
+		/// <summary>Gets or sets the AES key size in bits (128, 192, or 256).</summary>
 		public int KeySizeBits { get; set; } = 256;
+		/// <summary>Gets or sets the PBKDF2 iteration count.</summary>
 		public int Iterations { get; set; } = CryptoHelpers.DefaultIterations;
+		/// <summary>Gets or sets whether Encrypt-then-MAC (HMAC-SHA256) authentication is enabled.</summary>
 		public bool UseAuthentication { get; set; } = true;
 
 		internal void ConfirmValue()
 		{
+			if ((KeyBytes == null || KeyBytes.Length == 0) && !string.IsNullOrEmpty(KeyFilePath))
+				KeyBytes = CryptoHelpers.ReadKeyBytesFromFile(KeyFilePath!);
+
 			if (string.IsNullOrEmpty(Key) && (KeyBytes == null || KeyBytes.Length == 0))
-				throw new ArgumentNullException(nameof(Key), $"Either {nameof(Key)} or {nameof(KeyBytes)} must be provided.");
+				throw new ArgumentNullException(nameof(Key), $"Either {nameof(Key)}, {nameof(KeyBytes)}, or {nameof(KeyFilePath)} must be provided.");
 
 			if (KeySizeBits != 128 && KeySizeBits != 192 && KeySizeBits != 256)
 				throw new ArgumentOutOfRangeException(nameof(KeySizeBits), $"{nameof(KeySizeBits)} must be 128, 192, or 256.");
@@ -44,6 +57,7 @@ namespace GCrypt.Providers
 		{
 		}
 
+		/// <summary>Initializes an <see cref="AesProvider"/> using a passphrase.</summary>
 		public AesProvider(string key, int keySizeBits = 256, bool useAuthentication = true)
 		{
 			Key = key;
@@ -52,6 +66,7 @@ namespace GCrypt.Providers
 			ConfirmValue();
 		}
 
+		/// <summary>Initializes an <see cref="AesProvider"/> using raw key bytes.</summary>
 		public AesProvider(byte[] keyBytes, bool useAuthentication = true)
 		{
 			KeyBytes = keyBytes ?? throw new ArgumentNullException(nameof(keyBytes));
@@ -60,6 +75,7 @@ namespace GCrypt.Providers
 			ConfirmValue();
 		}
 
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -68,6 +84,7 @@ namespace GCrypt.Providers
 			return Convert.ToBase64String(Encrypt(System.Text.Encoding.UTF8.GetBytes(originalString)));
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -76,6 +93,7 @@ namespace GCrypt.Providers
 			return System.Text.Encoding.UTF8.GetString(Decrypt(Convert.FromBase64String(encryptedString)));
 		}
 
+		/// <inheritdoc />
 		public byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -159,6 +177,7 @@ namespace GCrypt.Providers
 			return result;
 		}
 
+		/// <inheritdoc />
 		public byte[] Decrypt(byte[] data)
 		{
 			if (data == null)
@@ -252,6 +271,7 @@ namespace GCrypt.Providers
 			return ms.ToArray();
 		}
 
+		/// <inheritdoc />
 		public void Encrypt(Stream input, Stream output)
 		{
 			if (input == null) throw new ArgumentNullException(nameof(input));
@@ -261,6 +281,7 @@ namespace GCrypt.Providers
 			output.Write(encrypted, 0, encrypted.Length);
 		}
 
+		/// <inheritdoc />
 		public void Decrypt(Stream input, Stream output)
 		{
 			if (input == null) throw new ArgumentNullException(nameof(input));
@@ -270,6 +291,7 @@ namespace GCrypt.Providers
 			output.Write(decrypted, 0, decrypted.Length);
 		}
 
+		/// <inheritdoc />
 		public async System.Threading.Tasks.Task EncryptAsync(Stream input, Stream output, System.Threading.CancellationToken cancellationToken = default)
 		{
 			if (input == null) throw new ArgumentNullException(nameof(input));
@@ -279,6 +301,7 @@ namespace GCrypt.Providers
 			await output.WriteAsync(encrypted, 0, encrypted.Length, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <inheritdoc />
 		public async System.Threading.Tasks.Task DecryptAsync(Stream input, Stream output, System.Threading.CancellationToken cancellationToken = default)
 		{
 			if (input == null) throw new ArgumentNullException(nameof(input));

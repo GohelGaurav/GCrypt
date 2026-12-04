@@ -9,7 +9,10 @@ namespace GCrypt.Extensions.DependencyInjection
 	/// </summary>
 	public interface IGCrypterFactory
 	{
+		/// <summary>Gets the named <see cref="IGCrypter"/> pipeline.</summary>
 		IGCrypter Get(string name);
+
+		/// <summary>Attempts to get the named <see cref="IGCrypter"/> pipeline.</summary>
 		bool TryGet(string name, out IGCrypter? crypter);
 	}
 

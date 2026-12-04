@@ -4,8 +4,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace GCrypt.Extensions.DependencyInjection
 {
+	/// <summary>
+	/// Extension methods for registering GCrypt pipelines with <see cref="IServiceCollection"/>.
+	/// </summary>
 	public static class GCryptServiceCollectionExtensions
 	{
+		/// <summary>Registers the default <see cref="IGCrypter"/> singleton pipeline.</summary>
 		public static IServiceCollection AddGCrypt(
 			this IServiceCollection services,
 			Action<IProviderRegistration> configure)
@@ -23,6 +27,7 @@ namespace GCrypt.Extensions.DependencyInjection
 			return services;
 		}
 
+		/// <summary>Registers a named <see cref="IGCrypter"/> pipeline resolved via <see cref="IGCrypterFactory"/>.</summary>
 		public static IServiceCollection AddGCrypt(
 			this IServiceCollection services,
 			string name,

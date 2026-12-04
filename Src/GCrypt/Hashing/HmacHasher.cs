@@ -14,6 +14,7 @@ namespace GCrypt.Hashing
 		private readonly byte[] _key;
 		private readonly ShaAlgorithm _algorithm;
 
+		/// <summary>Initializes an <see cref="HmacHasher"/> with a string key.</summary>
 		public HmacHasher(string key, ShaAlgorithm algorithm = ShaAlgorithm.Sha256)
 		{
 			if (string.IsNullOrEmpty(key))
@@ -23,6 +24,7 @@ namespace GCrypt.Hashing
 			_algorithm = algorithm;
 		}
 
+		/// <summary>Initializes an <see cref="HmacHasher"/> with raw key bytes.</summary>
 		public HmacHasher(byte[] key, ShaAlgorithm algorithm = ShaAlgorithm.Sha256)
 		{
 			if (key == null || key.Length == 0)
@@ -32,6 +34,7 @@ namespace GCrypt.Hashing
 			_algorithm = algorithm;
 		}
 
+		/// <inheritdoc />
 		public string Hash(string input)
 		{
 			if (input == null)
@@ -48,6 +51,7 @@ namespace GCrypt.Hashing
 			return new string(chars);
 		}
 
+		/// <inheritdoc />
 		public byte[] Hash(byte[] input)
 		{
 			if (input == null)
@@ -62,6 +66,7 @@ namespace GCrypt.Hashing
 			return alg.ComputeHash(input);
 		}
 
+		/// <inheritdoc />
 		public bool Verify(string input, string expectedHash)
 		{
 			if (input == null)
@@ -74,6 +79,7 @@ namespace GCrypt.Hashing
 			return CryptoHelpers.ConstantTimeEquals(actual, expected);
 		}
 
+		/// <inheritdoc />
 		public bool Verify(byte[] input, byte[] expectedHash)
 		{
 			if (input == null)

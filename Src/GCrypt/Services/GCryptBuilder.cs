@@ -4,6 +4,9 @@ using GCrypt.Providers;
 
 namespace GCrypt
 {
+	/// <summary>
+	/// Fluent builder for configuring and instantiating GCrypt encryption pipelines.
+	/// </summary>
 	public sealed class GCryptBuilder : IProviderRegistration
 	{
 		private readonly List<IGCryptProvider> _cryptProviders;
@@ -13,11 +16,13 @@ namespace GCrypt
 			_cryptProviders = new List<IGCryptProvider>();
 		}
 
+		/// <summary>Creates a new <see cref="GCryptBuilder"/> instance.</summary>
 		public static IProviderRegistration Create()
 		{
 			return new GCryptBuilder();
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration Add<T>() where T : IGCryptProvider
 		{
 			var provider = (T)Activator.CreateInstance(typeof(T))!;
@@ -25,6 +30,7 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration Add<T>(Action<T> func) where T : IGCryptProvider
 		{
 			if (func == null)
@@ -36,12 +42,14 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddBase64()
 		{
 			_cryptProviders.Add(new Base64Provider());
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddBase64(Action<Base64ProviderParams> func)
 		{
 			if (func == null)
@@ -54,12 +62,14 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddHex()
 		{
 			_cryptProviders.Add(new HexProvider());
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddHex(Action<HexProviderParams> func)
 		{
 			if (func == null)
@@ -71,12 +81,14 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddBase32()
 		{
 			_cryptProviders.Add(new Base32Provider());
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddBase32(Action<Base32ProviderParams> func)
 		{
 			if (func == null)
@@ -88,6 +100,7 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddGZip()
 		{
 			_cryptProviders.Add(new GZipProvider());
@@ -95,6 +108,7 @@ namespace GCrypt
 		}
 
 #if HAVE_BROTLI
+		/// <inheritdoc />
 		public IProviderRegistration AddBrotli()
 		{
 			_cryptProviders.Add(new BrotliProvider());
@@ -102,6 +116,7 @@ namespace GCrypt
 		}
 #endif
 
+		/// <inheritdoc />
 		public IProviderRegistration AddReverse(Action<ReverseProviderParams> func)
 		{
 			if (func == null)
@@ -114,6 +129,7 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddTripleDES(Action<TripleDESProviderParams> func)
 		{
 			if (func == null)
@@ -126,6 +142,7 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddAes(Action<AesProviderParams> func)
 		{
 			if (func == null)
@@ -139,6 +156,7 @@ namespace GCrypt
 		}
 
 #if HAVE_AES_GCM
+		/// <inheritdoc />
 		public IProviderRegistration AddAesGcm(Action<AesGcmProviderParams> func)
 		{
 			if (func == null)
@@ -152,6 +170,7 @@ namespace GCrypt
 			{
 				Key = parameters.Key,
 				KeyBytes = parameters.KeyBytes,
+				KeyFilePath = parameters.KeyFilePath,
 				AssociatedData = parameters.AssociatedData,
 				KeySizeBits = parameters.KeySizeBits,
 				Iterations = parameters.Iterations
@@ -163,6 +182,7 @@ namespace GCrypt
 #endif
 
 #if HAVE_CHACHA20
+		/// <inheritdoc />
 		public IProviderRegistration AddChaCha20Poly1305(Action<ChaCha20Poly1305ProviderParams> func)
 		{
 			if (func == null)
@@ -175,6 +195,7 @@ namespace GCrypt
 			{
 				Key = parameters.Key,
 				KeyBytes = parameters.KeyBytes,
+				KeyFilePath = parameters.KeyFilePath,
 				AssociatedData = parameters.AssociatedData,
 				Iterations = parameters.Iterations
 			};
@@ -184,6 +205,33 @@ namespace GCrypt
 		}
 #endif
 
+#if HAVE_MLKEM
+		/// <inheritdoc />
+		public IProviderRegistration AddMlKem(Action<MlKemProviderParams> func)
+		{
+			if (func == null)
+				throw new ArgumentNullException(nameof(func));
+
+			var parameters = new MlKemProviderParams();
+			func.Invoke(parameters);
+			parameters.ConfirmValue();
+
+			var provider = new MlKemProvider
+			{
+				EncapsulationKey = parameters.EncapsulationKey,
+				DecapsulationKey = parameters.DecapsulationKey,
+				EncapsulationKeyFilePath = parameters.EncapsulationKeyFilePath,
+				DecapsulationKeyFilePath = parameters.DecapsulationKeyFilePath,
+				Algorithm = parameters.Algorithm,
+				AssociatedData = parameters.AssociatedData
+			};
+			provider.ConfirmValue();
+			_cryptProviders.Add(provider);
+			return this;
+		}
+#endif
+
+		/// <inheritdoc />
 		public IProviderRegistration AddRsa(Action<RsaProviderParams> func)
 		{
 			if (func == null)
@@ -201,6 +249,8 @@ namespace GCrypt
 				PublicKeyPem = parameters.PublicKeyPem,
 				PrivateKeyPem = parameters.PrivateKeyPem,
 #endif
+				PublicKeyFilePath = parameters.PublicKeyFilePath,
+				PrivateKeyFilePath = parameters.PrivateKeyFilePath,
 				Padding = parameters.Padding
 			};
 			provider.ConfirmValue();
@@ -208,6 +258,7 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public IProviderRegistration AddKeyRing(Action<KeyRingProviderParams> func)
 		{
 			if (func == null)
@@ -220,12 +271,14 @@ namespace GCrypt
 			return this;
 		}
 
+		/// <inheritdoc />
 		public bool BuildStatic()
 		{
 			GCrypter._cryptProviders = _cryptProviders.ToArray();
 			return GCrypter.TestProviders(GCrypter._cryptProviders);
 		}
 
+		/// <inheritdoc />
 		public IGCrypter Build()
 		{
 			var providers = _cryptProviders.ToArray();
@@ -233,6 +286,7 @@ namespace GCrypt
 			return new GCrypterInstance(providers);
 		}
 
+		/// <inheritdoc />
 		public IGCrypter BuildNamed(string name)
 		{
 			if (string.IsNullOrEmpty(name))

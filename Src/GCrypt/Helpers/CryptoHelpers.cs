@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -49,6 +50,26 @@ namespace GCrypt.Helpers
 			}
 			return diff == 0;
 #endif
+		}
+
+		internal static byte[] ReadKeyBytesFromFile(string path)
+		{
+			if (string.IsNullOrEmpty(path))
+				throw new ArgumentNullException(nameof(path));
+			if (!File.Exists(path))
+				throw new FileNotFoundException($"Key file not found: '{path}'.", path);
+
+			return File.ReadAllBytes(path);
+		}
+
+		internal static string ReadKeyTextFromFile(string path)
+		{
+			if (string.IsNullOrEmpty(path))
+				throw new ArgumentNullException(nameof(path));
+			if (!File.Exists(path))
+				throw new FileNotFoundException($"Key file not found: '{path}'.", path);
+
+			return File.ReadAllText(path, Encoding.UTF8);
 		}
 	}
 }

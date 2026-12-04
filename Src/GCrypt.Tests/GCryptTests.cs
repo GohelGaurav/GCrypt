@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using GCrypt.Extensions.DependencyInjection;
 using GCrypt.Hashing;
 using GCrypt.Providers;
+using GCrypt.Signing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -90,6 +91,29 @@ namespace GCrypt.Tests
 			var encrypted = encryptor.Encrypt(input);
 			Assert.Equal(input, encryptor.Decrypt(encrypted));
 		}
+
+#if NET10_0_OR_GREATER
+		[Fact]
+		public void MlKemProvider_RoundTrip_WhenSupported()
+		{
+			if (!MlKemProvider.IsSupported)
+				return;
+
+			var (encapKey, decapKey) = MlKemProvider.GenerateKeyPair(MLKemAlgorithm.MLKem768);
+			var crypter = GCryptBuilder.Create()
+				.AddMlKem(k =>
+				{
+					k.EncapsulationKey = encapKey;
+					k.DecapsulationKey = decapKey;
+					k.Algorithm = MLKemAlgorithm.MLKem768;
+				})
+				.Build();
+
+			const string input = "Post-quantum ML-KEM-768 secret 🛡️";
+			var encrypted = crypter.Encrypt(input);
+			Assert.Equal(input, crypter.Decrypt(encrypted));
+		}
+#endif
 
 		[Fact]
 		public void KeyRingProvider_SupportsKeyRotation()
@@ -189,6 +213,120 @@ namespace GCrypt.Tests
 
 			Assert.Equal("abc", defaultCrypter.Decrypt(defaultCrypter.Encrypt("abc")));
 			Assert.Equal("xyz", tokenCrypter.Decrypt(tokenCrypter.Encrypt("xyz")));
+		}
+
+		[Fact]
+		public void Signing_RsaAndEcdsa_Verify()
+		{
+			var (rsaPub, rsaPriv) = RsaProvider.GenerateKeyPairXml(2048);
+			var rsaSigner = GCryptSign.Rsa(publicKeyXml: rsaPub, privateKeyXml: rsaPriv);
+			var rsaSig = rsaSigner.Sign("contract-payload");
+			Assert.True(rsaSigner.Verify("contract-payload", rsaSig));
+			Assert.False(rsaSigner.Verify("tampered-payload", rsaSig));
+
+			var (ecPub, ecPriv) = EcdsaSigner.GenerateKeyPair();
+			var ecSigner = GCryptSign.Ecdsa(ecPriv);
+			var ecVerifier = GCryptSign.Ecdsa(ecPub);
+			var ecSig = ecSigner.Sign("ecdsa-payload");
+			Assert.True(ecVerifier.Verify("ecdsa-payload", ecSig));
+			Assert.False(ecVerifier.Verify("tampered", ecSig));
+		}
+
+#if NET10_0_OR_GREATER
+		[Fact]
+		public void Signing_MlDsaAndSlhDsa_WhenSupported()
+		{
+			if (MlDsaSigner.IsSupported)
+			{
+				var (pub, priv) = MlDsaSigner.GenerateKeyPair(MLDsaAlgorithm.MLDsa65);
+				var signer = GCryptSign.MlDsa(publicKey: pub, privateKey: priv);
+				var sig = signer.Sign("pqc-mldsa-payload");
+				Assert.True(signer.Verify("pqc-mldsa-payload", sig));
+				Assert.False(signer.Verify("tampered", sig));
+			}
+
+#pragma warning disable SYSLIB5006
+			if (SlhDsaSigner.IsSupported)
+			{
+				var (pub, priv) = SlhDsaSigner.GenerateKeyPair(SlhDsaAlgorithm.SlhDsaSha2_128s);
+				var signer = GCryptSign.SlhDsa(publicKey: pub, privateKey: priv);
+				var sig = signer.Sign("pqc-slhdsa-payload");
+				Assert.True(signer.Verify("pqc-slhdsa-payload", sig));
+				Assert.False(signer.Verify("tampered", sig));
+			}
+#pragma warning restore SYSLIB5006
+		}
+#endif
+
+		[Fact]
+		public void KeyFilePaths_AesRsaAndSigning_RoundTrip()
+		{
+			var tempDir = Path.Combine(Path.GetTempPath(), "gcrypt_keyfile_tests_" + Guid.NewGuid().ToString("N"));
+			Directory.CreateDirectory(tempDir);
+			try
+			{
+				// AES raw key file
+				var aesKeyPath = Path.Combine(tempDir, "aes.key");
+				File.WriteAllBytes(aesKeyPath, new byte[32]);
+				var aesCrypter = GCryptBuilder.Create().AddAes(a => a.KeyFilePath = aesKeyPath).Build();
+				Assert.Equal("keyfile-aes", aesCrypter.Decrypt(aesCrypter.Encrypt("keyfile-aes")));
+
+				// RSA XML key files
+				var (rsaPub, rsaPriv) = RsaProvider.GenerateKeyPairXml(2048);
+				var rsaPubPath = Path.Combine(tempDir, "rsa.pub.xml");
+				var rsaPrivPath = Path.Combine(tempDir, "rsa.priv.xml");
+				File.WriteAllText(rsaPubPath, rsaPub);
+				File.WriteAllText(rsaPrivPath, rsaPriv);
+
+				var rsaCrypter = GCryptBuilder.Create()
+					.AddRsa(r =>
+					{
+						r.PublicKeyFilePath = rsaPubPath;
+						r.PrivateKeyFilePath = rsaPrivPath;
+					})
+					.Build();
+				Assert.Equal("keyfile-rsa", rsaCrypter.Decrypt(rsaCrypter.Encrypt("keyfile-rsa")));
+
+				var rsaSigner = GCryptSign.RsaFromFiles(rsaPubPath, rsaPrivPath);
+				var sig = rsaSigner.Sign("file-signed");
+				Assert.True(rsaSigner.Verify("file-signed", sig));
+
+				// ECDSA PEM key files
+				var (ecPubPem, ecPrivPem) = EcdsaSigner.GenerateKeyPairPem();
+				var ecPubPath = Path.Combine(tempDir, "ec.pub.pem");
+				var ecPrivPath = Path.Combine(tempDir, "ec.priv.pem");
+				File.WriteAllText(ecPubPath, ecPubPem);
+				File.WriteAllText(ecPrivPath, ecPrivPem);
+
+				var ecSigner = GCryptSign.EcdsaFromFiles(ecPubPath, ecPrivPath);
+				var ecSig = ecSigner.Sign("ec-file-signed");
+				Assert.True(ecSigner.Verify("ec-file-signed", ecSig));
+
+#if NET10_0_OR_GREATER
+				if (MlKemProvider.IsSupported)
+				{
+					var (encapKey, decapKey) = MlKemProvider.GenerateKeyPair(MLKemAlgorithm.MLKem768);
+					var encapPath = Path.Combine(tempDir, "mlkem.pub");
+					var decapPath = Path.Combine(tempDir, "mlkem.priv");
+					File.WriteAllBytes(encapPath, encapKey);
+					File.WriteAllBytes(decapPath, decapKey);
+
+					var mlKemCrypter = GCryptBuilder.Create()
+						.AddMlKem(k =>
+						{
+							k.EncapsulationKeyFilePath = encapPath;
+							k.DecapsulationKeyFilePath = decapPath;
+						})
+						.Build();
+					Assert.Equal("keyfile-mlkem", mlKemCrypter.Decrypt(mlKemCrypter.Encrypt("keyfile-mlkem")));
+				}
+#endif
+			}
+			finally
+			{
+				if (Directory.Exists(tempDir))
+					Directory.Delete(tempDir, recursive: true);
+			}
 		}
 	}
 }

@@ -5,11 +5,15 @@ using System.Text;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="KeyRingProvider"/>.</summary>
 	public class KeyRingProviderParams
 	{
+		/// <summary>Gets or sets the key ID used for new encryptions.</summary>
 		public string PrimaryKeyId { get; set; } = string.Empty;
+		/// <summary>Gets the map of key IDs to providers.</summary>
 		public Dictionary<string, IGCryptProvider> Providers { get; } = new Dictionary<string, IGCryptProvider>(StringComparer.Ordinal);
 
+		/// <summary>Registers a provider under the specified <paramref name="keyId"/>.</summary>
 		public KeyRingProviderParams AddKey(string keyId, IGCryptProvider provider)
 		{
 			if (string.IsNullOrEmpty(keyId))
@@ -46,6 +50,7 @@ namespace GCrypt.Providers
 		{
 		}
 
+		/// <summary>Initializes a <see cref="KeyRingProvider"/>.</summary>
 		public KeyRingProvider(string primaryKeyId, IDictionary<string, IGCryptProvider> providers)
 		{
 			if (providers == null)
@@ -58,6 +63,7 @@ namespace GCrypt.Providers
 			ConfirmValue();
 		}
 
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -69,6 +75,7 @@ namespace GCrypt.Providers
 			return $"{StringPrefix}{PrimaryKeyId}:{encrypted}";
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -92,6 +99,7 @@ namespace GCrypt.Providers
 			return provider.Decrypt(payload);
 		}
 
+		/// <inheritdoc />
 		public byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -126,6 +134,7 @@ namespace GCrypt.Providers
 			return result;
 		}
 
+		/// <inheritdoc />
 		public byte[] Decrypt(byte[] data)
 		{
 			if (data == null)

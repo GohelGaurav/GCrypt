@@ -11,9 +11,12 @@ namespace GCrypt.Providers
 	/// </summary>
 	public abstract class BinaryGCryptProviderBase : IBinaryGCryptProvider, IStreamGCryptProvider
 	{
+		/// <inheritdoc />
 		public abstract byte[] Encrypt(byte[] data);
+		/// <inheritdoc />
 		public abstract byte[] Decrypt(byte[] data);
 
+		/// <inheritdoc />
 		public virtual string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -24,6 +27,7 @@ namespace GCrypt.Providers
 			return Convert.ToBase64String(encryptedBytes);
 		}
 
+		/// <inheritdoc />
 		public virtual string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -34,6 +38,7 @@ namespace GCrypt.Providers
 			return Encoding.UTF8.GetString(decryptedBytes);
 		}
 
+		/// <inheritdoc />
 		public virtual void Encrypt(Stream input, Stream output)
 		{
 			if (input == null)
@@ -46,6 +51,7 @@ namespace GCrypt.Providers
 			output.Write(encryptedBytes, 0, encryptedBytes.Length);
 		}
 
+		/// <inheritdoc />
 		public virtual void Decrypt(Stream input, Stream output)
 		{
 			if (input == null)
@@ -58,6 +64,7 @@ namespace GCrypt.Providers
 			output.Write(decryptedBytes, 0, decryptedBytes.Length);
 		}
 
+		/// <inheritdoc />
 		public virtual async Task EncryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default)
 		{
 			if (input == null)
@@ -70,6 +77,7 @@ namespace GCrypt.Providers
 			await output.WriteAsync(encryptedBytes, 0, encryptedBytes.Length, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <inheritdoc />
 		public virtual async Task DecryptAsync(Stream input, Stream output, CancellationToken cancellationToken = default)
 		{
 			if (input == null)
@@ -82,6 +90,7 @@ namespace GCrypt.Providers
 			await output.WriteAsync(decryptedBytes, 0, decryptedBytes.Length, cancellationToken).ConfigureAwait(false);
 		}
 
+		/// <summary>Reads all bytes from <paramref name="stream"/>.</summary>
 		protected static byte[] ReadAllBytes(Stream stream)
 		{
 			if (stream is MemoryStream ms && ms.Position == 0)
@@ -92,6 +101,7 @@ namespace GCrypt.Providers
 			return buffer.ToArray();
 		}
 
+		/// <summary>Asynchronously reads all bytes from <paramref name="stream"/>.</summary>
 		protected static async Task<byte[]> ReadAllBytesAsync(Stream stream, CancellationToken cancellationToken)
 		{
 			if (stream is MemoryStream ms && ms.Position == 0)

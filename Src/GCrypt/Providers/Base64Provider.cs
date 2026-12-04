@@ -3,10 +3,14 @@ using System.Text;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="Base64Provider"/>.</summary>
 	public class Base64ProviderParams
 	{
+		/// <summary>Gets or sets the text encoding (defaults to UTF-8).</summary>
 		public Encoding Encoding { get; set; } = Encoding.UTF8;
+		/// <summary>Gets or sets whether URL-safe Base64 characters ('-' and '_') are used.</summary>
 		public bool UrlSafe { get; set; }
+		/// <summary>Gets or sets whether trailing '=' padding is stripped.</summary>
 		public bool StripPadding { get; set; }
 
 		internal void ConfirmValue()
@@ -21,6 +25,7 @@ namespace GCrypt.Providers
 	/// </summary>
 	public sealed class Base64Provider : Base64ProviderParams, IBinaryGCryptProvider
 	{
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -39,6 +44,7 @@ namespace GCrypt.Providers
 			return base64;
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -61,6 +67,7 @@ namespace GCrypt.Providers
 			return Encoding.GetString(Convert.FromBase64String(base64));
 		}
 
+		/// <inheritdoc />
 		public byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -75,6 +82,7 @@ namespace GCrypt.Providers
 			return Encoding.ASCII.GetBytes(base64);
 		}
 
+		/// <inheritdoc />
 		public byte[] Decrypt(byte[] data)
 		{
 			if (data == null)

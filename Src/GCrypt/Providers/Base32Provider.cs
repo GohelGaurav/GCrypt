@@ -3,8 +3,10 @@ using System.Text;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="Base32Provider"/>.</summary>
 	public class Base32ProviderParams
 	{
+		/// <summary>Gets or sets whether trailing '=' padding is stripped.</summary>
 		public bool StripPadding { get; set; }
 	}
 
@@ -15,6 +17,7 @@ namespace GCrypt.Providers
 	{
 		private const string Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (originalString == null)
@@ -23,6 +26,7 @@ namespace GCrypt.Providers
 			return Encode(Encoding.UTF8.GetBytes(originalString), StripPadding);
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (encryptedString == null)
@@ -31,6 +35,7 @@ namespace GCrypt.Providers
 			return Encoding.UTF8.GetString(Decode(encryptedString));
 		}
 
+		/// <inheritdoc />
 		public byte[] Encrypt(byte[] data)
 		{
 			if (data == null)
@@ -39,6 +44,7 @@ namespace GCrypt.Providers
 			return Encoding.ASCII.GetBytes(Encode(data, StripPadding));
 		}
 
+		/// <inheritdoc />
 		public byte[] Decrypt(byte[] data)
 		{
 			if (data == null)
