@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 
 namespace GCrypt.Providers
 {
+	/// <summary>Configuration parameters for <see cref="ReverseProvider"/>.</summary>
 	public class ReverseProviderParams
 	{
+		/// <summary>Gets or sets the chunk size to reverse (0 reverses the entire string).</summary>
 		public sbyte ChunkSize { get; set; }
 		internal void ConfirmValue()
 		{
@@ -11,6 +13,7 @@ namespace GCrypt.Providers
 				throw new ArgumentOutOfRangeException($"{nameof(ChunkSize)} can not be negative.");
 		}
 	}
+	/// <summary>String reversal obfuscation provider.</summary>
 	public sealed class ReverseProvider : ReverseProviderParams, IGCryptProvider
 	{
 		internal ReverseProvider(sbyte chunkSize = 0)
@@ -19,6 +22,7 @@ namespace GCrypt.Providers
 			ConfirmValue();
 		}
 
+		/// <inheritdoc />
 		public string Encrypt(string originalString)
 		{
 			if (ChunkSize == 0)
@@ -35,6 +39,7 @@ namespace GCrypt.Providers
 			}
 		}
 
+		/// <inheritdoc />
 		public string Decrypt(string encryptedString)
 		{
 			if (ChunkSize == 0)

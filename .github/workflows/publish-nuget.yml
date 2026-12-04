@@ -1,0 +1,77 @@
+name: Publish NuGet Packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Read version from GCrypt.csproj
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$csproj = Get-Content "Src/GCrypt/GCrypt.csproj"
+          $ver = ($csproj.Project.PropertyGroup | Where-Object { $_.VersionPrefix } | Select-Object -First 1).VersionPrefix
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            throw "VersionPrefix not found in Src/GCrypt/GCrypt.csproj"
+          }
+          Write-Host "Detected version: $ver"
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=v$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Restore dependencies
+        run: dotnet restore Src/gcrypt.sln
+
+      - name: Build solution (Release)
+        run: dotnet build Src/gcrypt.sln -c Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test Src/GCrypt.Tests/GCrypt.Tests.csproj -c Release --no-build
+
+      - name: Pack GCrypt
+        run: dotnet pack Src/GCrypt/GCrypt.csproj -c Release --no-build -o ./nupkgs -p:ContinuousIntegrationBuild=true
+
+      - name: Pack GCrypt.Extensions.DependencyInjection
+        run: dotnet pack Src/GCrypt.Extensions.DependencyInjection/GCrypt.Extensions.DependencyInjection.csproj -c Release --no-build -o ./nupkgs -p:ContinuousIntegrationBuild=true
+
+      - name: NuGet Login (Trusted Publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: GauravGohel
+
+      - name: Push NuGet packages
+        shell: pwsh
+        run: |
+          dotnet nuget push "./nupkgs/*.nupkg" `
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" `
+            --source https://api.nuget.org/v3/index.json `
+            --skip-duplicate
+
+      - name: Create GitHub Release and Tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $ver = "${{ steps.version.outputs.version }}"
+          gh release create $tag ./nupkgs/*.nupkg ./nupkgs/*.snupkg `
+            --title "GCrypt $tag" `
+            --notes "Release $ver of GCrypt and GCrypt.Extensions.DependencyInjection." `
+            --target "${{ github.sha }}"
